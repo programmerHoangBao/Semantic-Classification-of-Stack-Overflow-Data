@@ -14,22 +14,14 @@
   - [3. Model Architecture](#3-model-architecture)
     - [3.1. CodeBERT Encoder](#31-codebert-encoder)
     - [3.2. Bidirectional LSTM](#32-bidirectional-lstm)
-- [\\overrightarrow{h\_t}](#overrightarrowh_t)
-- [\\overleftarrow{h\_t}](#overleftarrowh_t)
     - [3.3. Multi-Head Self-Attention](#33-multi-head-self-attention)
-- [\\text{Attention}(Q,K,V)](#textattentionqkv)
     - [3.4. Residual Connection and Layer Normalization](#34-residual-connection-and-layer-normalization)
     - [3.5. Feed-Forward Network](#35-feed-forward-network)
-- [FFN(x)](#ffnx)
-- [H\_{FFN}](#h_ffn)
     - [3.6. Pooling](#36-pooling)
     - [3.7. Multi-Head Classification](#37-multi-head-classification)
-- [p\_k = \\sigma(z\_k)](#p_k--sigmaz_k)
   - [4. Training Methods](#4-training-methods)
     - [4.1. Loss Function](#41-loss-function)
-- [\\mathcal{L}](#mathcall)
     - [4.2. Optimization and Training Procedure](#42-optimization-and-training-procedure)
-- [\\hat{y}\_k^{binary}](#haty_kbinary)
     - [4.3. Training Configuration](#43-training-configuration)
     - [4.4. Evaluation Metrics](#44-evaluation-metrics)
   - [5. Experimental Results](#5-experimental-results)
@@ -244,17 +236,13 @@ Although CodeBERT provides contextual token representations, the proposed archit
 The Bi-LSTM consists of two LSTM layers, with each layer containing a forward and a backward recurrent network. For each time step \(t\), the forward LSTM processes the sequence from left to right:
 
 $$
-\overrightarrow{h_t}
-=
-\text{LSTM}_{forward}(h_{t-1}, H_t),
+\overrightarrow{h_t} = \text{LSTM}_{forward}(h_{t-1}, H_t)
 $$
 
 while the backward LSTM processes the sequence from right to left:
 
 $$
-\overleftarrow{h_t}
-=
-\text{LSTM}_{backward}(h_{t+1}, H_t).
+\overleftarrow{h_t} = \text{LSTM}_{backward}(h_{t+1}, H_t).
 $$
 
 The two hidden representations are concatenated:
@@ -302,12 +290,7 @@ $$
 For a single attention head, the attention operation can be expressed as:
 
 $$
-\text{Attention}(Q,K,V)
-=
-\text{softmax}
-\left(
-\frac{QK^T}{\sqrt{d_k}}
-\right)V.
+\text{Attention}(Q,K,V) = \text{softmax}\left(\frac{QK^T}{\sqrt{d_k}}\right)V.
 $$
 
 The proposed architecture uses **8 attention heads**. The 1024-dimensional representation is distributed across the attention heads, allowing different heads to learn different types of dependencies.
@@ -359,14 +342,7 @@ After the attention and normalization block, a position-wise **Feed-Forward Netw
 The FFN consists of two linear transformations with a ReLU activation and dropout:
 
 $$
-FFN(x)
-=
-W_2\,
-\text{Dropout}
-\left(
-\text{ReLU}(W_1x+b_1)
-\right)
-+b_2.
+FFN(x) = W_2\,\text{Dropout}\left(\text{ReLU}(W_1x+b_1)\right)+b_2.
 $$
 
 In the proposed implementation, the input dimensionality is 1024. The first linear layer expands the representation to 2048 dimensions:
@@ -397,12 +373,7 @@ The expansion to a higher-dimensional intermediate representation provides addit
 A second residual connection and Layer Normalization are then applied:
 
 $$
-H_{FFN}
-=
-\text{LayerNorm}
-\left(
-H' + FFN(H')
-\right).
+H_{FFN} =\text{LayerNorm}\left(H' + FFN(H')\right).
 $$
 
 The final sequence representation therefore remains:
@@ -464,9 +435,7 @@ The first fully connected layer projects the 1024-dimensional representation to 
 A sigmoid activation converts this logit into a probability:
 
 $$
-p_k = \sigma(z_k)
-=
-\frac{1}{1+e^{-z_k}}.
+p_k = \sigma(z_k)=\frac{1}{1+e^{-z_k}}.
 $$
 
 The output of the complete classification module is therefore:
@@ -506,15 +475,7 @@ Binary Cross-Entropy (BCE) loss is employed as the objective function for traini
 For a single sample, the BCE loss is defined as:
 
 $$
-\mathcal{L}
-=
--\frac{1}{K}
-\sum_{k=1}^{K}
-\left[
-y_k\log(\hat{y}_k)
-+
-(1-y_k)\log(1-\hat{y}_k)
-\right].
+\mathcal{L}=-\frac{1}{K}\sum_{k=1}^{K}\left[y_k\log(\hat{y}_k)+(1-y_k)\log(1-\hat{y}_k)\right].
 $$
 
 In this study, the model predicts ten target labels, resulting in \(K=10\). Each classification head independently produces a probability for its corresponding label through a sigmoid activation function. The overall loss is calculated by averaging the binary cross-entropy losses across all labels.
@@ -540,12 +501,7 @@ This constraint limits excessively large gradient updates and is particularly us
 The model is trained for a maximum of **10 epochs**. After each epoch, the model is evaluated on the validation set. A fixed prediction threshold of **0.5** is applied to convert the output probabilities into binary label predictions:
 
 $$
-\hat{y}_k^{binary}
-=
-\begin{cases}
-1, & \hat{y}_k > 0.5,\\
-0, & \hat{y}_k \leq 0.5.
-\end{cases}
+\hat{y}_k^{binary}=\begin{cases}1, & \hat{y}_k > 0.5,\\0, & \hat{y}_k \leq 0.5.\end{cases}
 $$
 
 The validation performance is then used to determine whether the current model should be retained as the best checkpoint. In particular, **Macro-F1** is used as the primary model-selection criterion. Whenever the validation Macro-F1 exceeds the best score observed so far, the corresponding model parameters are saved.
