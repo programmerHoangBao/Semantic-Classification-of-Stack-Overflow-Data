@@ -1,5 +1,44 @@
 # Semantic-Classification-of-Stack-Overflow-Data
 
+# Table of Contents
+
+- [Semantic-Classification-of-Stack-Overflow-Data](#semantic-classification-of-stack-overflow-data)
+- [Table of Contents](#table-of-contents)
+  - [1. Overview](#1-overview)
+  - [2. Dataset](#2-dataset)
+    - [2.1. Dataset Overview](#21-dataset-overview)
+    - [2.2. Dataset Structure](#22-dataset-structure)
+    - [2.3. Target Labels](#23-target-labels)
+    - [2.4. Tag Distribution](#24-tag-distribution)
+    - [2.5. Tag Distribution Across Dataset Splits](#25-tag-distribution-across-dataset-splits)
+  - [3. Model Architecture](#3-model-architecture)
+    - [3.1. CodeBERT Encoder](#31-codebert-encoder)
+    - [3.2. Bidirectional LSTM](#32-bidirectional-lstm)
+- [\\overrightarrow{h\_t}](#overrightarrowh_t)
+- [\\overleftarrow{h\_t}](#overleftarrowh_t)
+    - [3.3. Multi-Head Self-Attention](#33-multi-head-self-attention)
+- [\\text{Attention}(Q,K,V)](#textattentionqkv)
+    - [3.4. Residual Connection and Layer Normalization](#34-residual-connection-and-layer-normalization)
+    - [3.5. Feed-Forward Network](#35-feed-forward-network)
+- [FFN(x)](#ffnx)
+- [H\_{FFN}](#h_ffn)
+    - [3.6. Pooling](#36-pooling)
+    - [3.7. Multi-Head Classification](#37-multi-head-classification)
+- [p\_k = \\sigma(z\_k)](#p_k--sigmaz_k)
+  - [4. Training Methods](#4-training-methods)
+    - [4.1. Loss Function](#41-loss-function)
+- [\\mathcal{L}](#mathcall)
+    - [4.2. Optimization and Training Procedure](#42-optimization-and-training-procedure)
+- [\\hat{y}\_k^{binary}](#haty_kbinary)
+    - [4.3. Training Configuration](#43-training-configuration)
+    - [4.4. Evaluation Metrics](#44-evaluation-metrics)
+  - [5. Experimental Results](#5-experimental-results)
+    - [5.1. Performance on the Test Set](#51-performance-on-the-test-set)
+    - [5.2. Comparison with Traditional Machine Learning Methods](#52-comparison-with-traditional-machine-learning-methods)
+  - [6. Installation Guide](#6-installation-guide)
+    - [6.1 Requirements](#61-requirements)
+    - [6.2 Step-by-step guide](#62-step-by-step-guide)
+
 ## 1. Overview
 
 - The model we are building is a deep learning architecture designed for the problem of multi-label classification on source code text or programming-related text.
