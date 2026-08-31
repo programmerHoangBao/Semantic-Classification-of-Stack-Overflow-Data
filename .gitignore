@@ -1,0 +1,5 @@
+/venv
+/data/train.parquet
+/data/val.parquet
+/data/test.parquet
+/data.zip
